@@ -16,14 +16,23 @@ public class QuestUI : MonoBehaviour
     {
         Instance = this;
         questPanel.SetActive(false);
+        UIPopIn.Add(questPanel);
+        UIPopIn.Add(questNotificationPanel);
     }
     // Hàm tổng quát — hiện bất kỳ thông báo nào
-    public void ShowNotification(string message)
+    Coroutine hideRoutine;
+    public void ShowNotification(string message) => ShowNotification(message, 3f);
+    /// seconds: hiện bao lâu rồi tắt (vd: báo xong việc dọn nhà chỉ cần ~1s)
+    public void ShowNotification(string message, float seconds)
     {
+        // gợi ý bấm phím ("Bấm [E] để xem") → hiện kiểu thanh phím E + icon dưới tâm màn hình, không dùng khung thông báo
+        if (message != null && message.Contains("[E]")) { InteractPrompt.ShowTimed(message, 3f); return; }
         questPanel.SetActive(false);
         questNotificationText.text = message;
+        if (questNotificationPanel.activeSelf) UIPopIn.Replay(questNotificationPanel); // đang hiện mà đổi chữ → nảy lại
         questNotificationPanel.SetActive(true);
-        StartCoroutine(HideQuestNotification());
+        if (hideRoutine != null) StopCoroutine(hideRoutine); // thông báo mới → hẹn giờ tắt tính lại từ đầu, không bị cái cũ tắt sớm
+        hideRoutine = StartCoroutine(HideQuestNotification(seconds));
     }
     // Cập nhật chữ thông báo liên tục (vd: tiến độ "Đang quét... 60%") mà không tạo thêm hẹn giờ ẩn
     public void SetNotificationText(string message)
@@ -39,22 +48,24 @@ public class QuestUI : MonoBehaviour
         questNotificationPanel.SetActive(false);
     }
     // Hàm nhận quest — thêm prefix
+    // nhận quest mới → không bật khung "Nhiệm vụ mới: ...", chỉ cập nhật bảng nhiệm vụ góc trái (nảy nhẹ cho người chơi để ý)
     public void ShowQuestNotification(string questName)
     {
-        ShowNotification("Nhiệm vụ mới: " + questName);
+        UpdateUI();
+        UIPopIn.Replay(questPanel);
     }
-    IEnumerator HideQuestNotification()
+    IEnumerator HideQuestNotification(float seconds)
     {
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(seconds);
         questNotificationPanel.SetActive(false);
         UpdateUI();
     }
-    public void ShowQuestComplete(string questName)
-    {
-        ShowNotification("Hoàn thành nhiệm vụ: " + questName);
-    }
+    // hoàn thành quest → không bật khung "Hoàn thành nhiệm vụ: ..." (QuestManager tự gọi UpdateUI để bảng góc trái đổi sang quest tiếp)
+    public void ShowQuestComplete(string questName) { }
     public void UpdateUI()
     {
+        // đang nói chuyện → ẩn bảng nhiệm vụ góc trái, nói xong Update tự hiện lại
+        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) { questPanel.SetActive(false); return; }
         Quest activeQuest = null;
         // Hiện quest MỚI NHẤT chưa xong (quest cũ lỡ chưa hoàn thành cũng không che quest mới)
         var quests = QuestManager.Instance.GetActiveQuests();
@@ -83,9 +94,13 @@ public class QuestUI : MonoBehaviour
         
     }
 
-    // Update is called once per frame
+    bool dangNoi;
     void Update()
     {
-        
+        bool noi = DialogueManager.Instance != null && DialogueManager.Instance.IsActive;
+        if (noi == dangNoi) return;
+        dangNoi = noi;
+        if (noi) questPanel.SetActive(false);
+        else UpdateUI();
     }
 }

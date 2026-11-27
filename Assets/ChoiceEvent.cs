@@ -149,6 +149,7 @@ public class ChoiceEvent : MonoBehaviour, ISaveable
         TextMeshProUGUI title = NewText(root.transform, "Prompt", prompt, f, 46);
         title.fontStyle = FontStyles.Bold;
         Place(title.rectTransform, new Vector2(0f, listH / 2f + 90f), new Vector2(1400f, 120f));
+        UIPopIn.Add(title.gameObject);
 
         for (int i = 0; i < visible.Count; i++)
         {
@@ -159,11 +160,24 @@ public class ChoiceEvent : MonoBehaviour, ISaveable
             // nền trắng, màu thật lấy từ ColorBlock (đen → đỏ tối khi rê chuột)
             Button btn = bg.gameObject.AddComponent<Button>();
             ColorBlock cb = btn.colors;
-            cb.normalColor = cb.selectedColor = new Color(0.1f, 0.1f, 0.1f, 0.92f);
-            cb.highlightedColor = new Color(0.45f, 0.08f, 0.08f, 0.95f);
-            cb.pressedColor = new Color(0.6f, 0.1f, 0.1f, 1f);
+            Sprite khung = Resources.Load<Sprite>("UIThoai/KhungThoai");
+            if (khung != null)
+            {
+                // khung nâu viền vàng như bảng thoại; rê chuột → ánh vàng ấm
+                bg.sprite = khung; bg.type = Image.Type.Sliced;
+                cb.normalColor = cb.selectedColor = Color.white;
+                cb.highlightedColor = new Color(1f, 0.82f, 0.58f, 1f);
+                cb.pressedColor = new Color(0.8f, 0.6f, 0.4f, 1f);
+            }
+            else
+            {
+                cb.normalColor = cb.selectedColor = new Color(0.1f, 0.1f, 0.1f, 0.92f);
+                cb.highlightedColor = new Color(0.45f, 0.08f, 0.08f, 0.95f);
+                cb.pressedColor = new Color(0.6f, 0.1f, 0.1f, 1f);
+            }
             btn.colors = cb;
             btn.onClick.AddListener(() => onPick(idx));
+            UIPopIn.Add(bg.gameObject, 0.08f + i * 0.06f); // các lựa chọn hiện lần lượt
 
             TextMeshProUGUI label = NewText(bg.transform, "Label", $"{i + 1}.  {visible[i].label}", f, 34);
             Stretch(label.rectTransform);

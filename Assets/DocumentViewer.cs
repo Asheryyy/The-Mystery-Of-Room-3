@@ -29,7 +29,7 @@ public class DocumentViewer : MonoBehaviour
     {
         Instance = this;
         if (bodyText != null) { defaultFont = bodyText.font; defaultColor = bodyText.color; }
-        if (panel != null) panel.SetActive(false);
+        if (panel != null) { panel.SetActive(false); UIPopIn.Add(panel, 0f, -24f); }
     }
 
     /// Mở tờ giấy, chờ người chơi đọc xong bấm E (hoặc Esc) mới trả về

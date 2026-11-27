@@ -16,7 +16,6 @@ public class DeliveryDoor : MonoBehaviour
     [Tooltip("Số thứ tự đơn trong DeliveryDay (0 = đơn đầu tiên)")]
     [SerializeField] private int orderIndex;
     [SerializeField] private string hintText = "Bấm [E] để giao hàng";
-    [SerializeField] private string emptyHandText = "Chưa có hàng của nhà này — ra kho lấy";
     [SerializeField] private string wrongBoxText = "Không phải hàng của nhà này";
 
     [Header("=== NPC ===")]
@@ -41,18 +40,35 @@ public class DeliveryDoor : MonoBehaviour
     [SerializeField] private Transform walkFrom;
     [Tooltip("m/giây")]
     [SerializeField] private float walkSpeed = 1.1f;
+    [Tooltip("NPC vẫn đứng chờ sẵn như cũ, GIAO XONG thì đi bộ tới điểm này (trước cửa nhà / trong quán) rồi mới ẩn. " +
+             "Có Door Hinge: tới nơi mở cửa → bước vào theo hướng mũi tên xanh (trục Z) của điểm → ẩn → đóng cửa. Có Walk From thì bỏ qua")]
+    [SerializeField] private Transform leaveTo;
+
+    [Header("=== GO CUA ===")]
+    [Tooltip("NPC không đứng chờ sẵn: cầm đúng hàng tới cửa phải bấm E gõ cửa, chờ một lúc NPC mới từ điểm Walk From (cửa nhà) đi ra")]
+    [SerializeField] private bool knockFirst;
+    [SerializeField] private string knockHint = "Bấm [E] để gõ cửa";
+    [Tooltip("Tiếng gõ cửa (Output = SFX)")]
+    [SerializeField] private AudioSource knockSound;
+    [Tooltip("Gõ xong chờ bao lâu NPC mới ra (giây)")]
+    [SerializeField] private float knockWait = 2.5f;
 
     [Header("=== SAU KHI GIAO ===")]
     [Tooltip("Bật các object này (vd: NPC đứng ở cửa → ẩn, cửa đóng lại...)")]
     [SerializeField] private GameObject[] activateOnDelivered;
     [SerializeField] private UnityEvent onDelivered;
 
-    bool playerNearby, busy, npcShown, moving;
+    bool playerNearby, busy, npcShown, moving, told, knocked, knocking;
+    static readonly System.Collections.Generic.HashSet<DeliveryDoor> near = new System.Collections.Generic.HashSet<DeliveryDoor>();
+    static DeliveryDoor busyDoor;   // null kiểu Unity khi cửa bị hủy giữa chừng (đổi scene) → không kẹt khóa
+    /// Đang trong lúc giao hàng (đưa hàng + NPC nói) → DialogueManager.PlayerBusy khóa người chơi
+    public static bool AnyBusy => busyDoor != null;
     Quaternion doorClosed;
     Coroutine doorMove;
     Vector3 standPos;
     Quaternion standRot;
     Animator npcAnim;
+    GuardTraining npcActivity;   // NPC đang chạy chơi / tập võ: tự lo quay mặt khi người chơi lại gần
 
     // vùng bấm E tối thiểu ~2.5m (mét thật, đã tính scale) — nhỏ quá phải dí sát mặt NPC mới bấm được
     void Awake()
@@ -63,6 +79,7 @@ public class DeliveryDoor : MonoBehaviour
             standPos = npc.transform.position;
             standRot = npc.transform.rotation;
             npcAnim = npc.GetComponentInChildren<Animator>(true);
+            npcActivity = npc.GetComponent<GuardTraining>();
         }
         if (!TryGetComponent(out BoxCollider box)) return;
         Vector3 s = transform.lossyScale;
@@ -78,22 +95,53 @@ public class DeliveryDoor : MonoBehaviour
     {
         if (!other.CompareTag("Player") || !Waiting()) return;
         playerNearby = true;
-        if (QuestUI.Instance == null) return;
-        if (HoldingMine()) QuestUI.Instance.ShowNotification(hintText);
-        else if (day.Carrying < 0) QuestUI.Instance.ShowNotification(emptyHandText);
-        else QuestUI.Instance.ShowNotification($"{wrongBoxText} (đang cầm hàng {day.OrderApartment(day.Carrying)})");
+        told = false;
+        near.Add(this);
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player")) playerNearby = false;
+        if (other.CompareTag("Player")) { playerNearby = false; near.Remove(this); }
     }
 
     void Update()
     {
-        if (!playerNearby || busy || moving || !Waiting() || !HoldingMine()) return;
-        if (DialogueManager.Instance.IsActive) return;
-        if (Keyboard.current.eKey.wasPressedThisFrame && Facing()) StartCoroutine(DeliverRoutine());
+        // tay không / cầm nhầm → báo 1 lần. Vùng nhà bên chồng lên vùng nhà đúng (hành lang hẹp) → không báo nhầm
+        if (playerNearby && !told && Waiting() && !HoldingMine() && QuestUI.Instance != null)
+        {
+            told = true;
+            bool atRightDoor = false;
+            foreach (DeliveryDoor d in near) if (d.Waiting() && d.HoldingMine()) atRightDoor = true;
+            // tay không → im lặng cho đỡ vướng khi đi ngang; chỉ báo khi cầm nhầm hàng nhà khác
+            if (day.Carrying >= 0 && !atRightDoor) QuestUI.Instance.ShowNotification($"{wrongBoxText} (đang cầm hàng {day.OrderApartment(day.Carrying)})");
+        }
+
+        bool canAct = playerNearby && !busy && !moving && Waiting() && HoldingMine()
+                      && !DialogueManager.PlayerBusy && Facing();
+        bool canKnock = canAct && knockFirst && !knocked && !knocking;
+        bool ready = canAct && (!knockFirst || (knocked && npcShown));
+        if (canKnock) InteractPrompt.Show(this, knockHint);
+        else if (ready) InteractPrompt.Show(this, hintText);
+        else InteractPrompt.Hide(this);
+        if (!Keyboard.current.eKey.wasPressedThisFrame) return;
+        if (canKnock) StartCoroutine(Knock());
+        else if (ready) StartCoroutine(DeliverRoutine());
+    }
+
+    IEnumerator Knock()
+    {
+        knocking = true;
+        if (knockSound != null) knockSound.Play();
+        yield return new WaitForSeconds(knockWait);
+        knocked = true;   // LateUpdate thấy → Appear: NPC từ cửa (Walk From) đi ra
+        knocking = false;
+    }
+
+    void OnDisable()
+    {
+        InteractPrompt.Hide(this);
+        near.Remove(this);
+        if (busyDoor == this) busyDoor = null;   // bị tắt giữa lúc giao → coroutine dừng, đừng khóa người chơi mãi
     }
 
     // vùng bấm rộng chồng lên thang máy/cửa khác → phải nhìn về phía NPC mới giao (kẻo bấm E đi thang máy cũng giao luôn)
@@ -112,10 +160,20 @@ public class DeliveryDoor : MonoBehaviour
     {
         if (npc == null || day == null) return;
         // mở cửa / hù sau lưng: chờ người chơi tới gần mới xuất hiện (đã hiện rồi thì ở lại tới khi giao xong)
-        bool whenNear = doorHinge != null || appearBehind > 0f || walkFrom != null;
-        bool show = busy || (Waiting() && HoldingMine() && (!whenNear || playerNearby || npcShown));
+        bool whenNear = (doorHinge != null && !GoesIn) || appearBehind > 0f || walkFrom != null || knockFirst;
+        bool show = busy || (Waiting() && HoldingMine() && (!whenNear || (knockFirst ? knocked : playerNearby) || npcShown));
         // chỉ bật/tắt lúc đổi trạng thái → ngày sau dùng lại NPC này không bị ngày trước giành tắt
         if (show != npcShown) SetNpc(show);
+        if (npcShown && !moving && npc.activeInHierarchy && (npcActivity == null || !npcActivity.enabled)) FacePlayer();
+    }
+
+    // đứng chờ / nói chuyện thì xoay người theo người chơi, khỏi đứng đơ nhìn 1 hướng
+    void FacePlayer()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
+        Transform t = npc.transform;
+        t.rotation = Quaternion.Slerp(t.rotation, FlatLook(cam.transform.position - t.position, t.rotation), Time.deltaTime * 4f);
     }
 
     void SetNpc(bool show)
@@ -124,7 +182,14 @@ public class DeliveryDoor : MonoBehaviour
         if (npc == null) return;
         if (show && appearBehind > 0f && walkFrom == null) PlaceBehindPlayer();
         if (show && appearSound != null) appearSound.Play();
-        if (doorHinge == null && walkFrom == null) { npc.SetActive(show); return; }
+        // đứng chờ sẵn (không mở cửa/đi ra) → hiện ngay; lúc giao xong mới chạy Leave để đi vào
+        bool animated = walkFrom != null || (show ? doorHinge != null && !GoesIn : doorHinge != null || GoesIn);
+        if (!animated)
+        {
+            npc.SetActive(show);
+            if (!show) npc.transform.rotation = standRot;   // FacePlayer đã xoay → trả hướng cũ cho lần sau
+            return;
+        }
         if (doorMove != null) StopCoroutine(doorMove);
         doorMove = StartCoroutine(show ? Appear() : Leave());
     }
@@ -133,7 +198,9 @@ public class DeliveryDoor : MonoBehaviour
     IEnumerator Appear()
     {
         moving = walkFrom != null;
-        npc.SetActive(true);
+        // gõ cửa: NPC đứng ngay trước cánh cửa (hành lang không có phòng thật phía sau) → mở cửa xong mới hiện
+        bool showAfterOpen = knockFirst && doorHinge != null;
+        if (!showAfterOpen) npc.SetActive(true);
         if (walkFrom != null)
         {
             Vector3 start = walkFrom.position;
@@ -141,6 +208,7 @@ public class DeliveryDoor : MonoBehaviour
             npc.transform.SetPositionAndRotation(start, FlatLook(standPos - start, npc.transform.rotation));
         }
         if (doorHinge != null) yield return SwingDoor(true);
+        if (showAfterOpen) npc.SetActive(true);
         if (walkFrom != null)
         {
             yield return WalkTo(standPos);
@@ -160,10 +228,20 @@ public class DeliveryDoor : MonoBehaviour
     // đi ngược về điểm xuất phát → đóng cửa → ẩn
     IEnumerator Leave()
     {
-        if (walkFrom != null && npc.activeSelf) { moving = true; yield return WalkTo(walkFrom.position); }
+        if (npcActivity != null) npcActivity.enabled = false;   // không để GuardTraining kéo NPC về waypoint / quay theo người chơi lúc đang đi vào
+        Transform back = GoesIn ? leaveTo : walkFrom;
+        if (back != null && npc.activeSelf) { moving = true; yield return WalkTo(back.position); }
+        if (GoesIn && doorHinge != null && npc.activeSelf)
+        {
+            yield return SwingDoor(true);
+            yield return WalkTo(leaveTo.position + leaveTo.forward * 0.6f);   // bước qua khung cửa vào trong
+            npc.SetActive(false);
+        }
+        if (knockFirst) npc.SetActive(false);   // đứng ở khung cửa tối → khuất vào trong rồi mới đóng cửa
         if (doorHinge != null) yield return SwingDoor(false);
         npc.SetActive(false);
-        if (walkFrom != null) npc.transform.SetPositionAndRotation(standPos, standRot);   // trả chỗ cũ cho lần sau / save
+        npc.transform.SetPositionAndRotation(standPos, standRot);   // trả chỗ/hướng cũ cho lần sau / save
+        if (npcActivity != null) npcActivity.enabled = true;
         moving = false;
     }
 
@@ -183,9 +261,13 @@ public class DeliveryDoor : MonoBehaviour
         SetWalking(false);
     }
 
+    bool GoesIn => walkFrom == null && leaveTo != null;
+
     void SetWalking(bool on)
     {
         if (npcAnim == null || npcAnim.runtimeAnimatorController == null) return;
+        // layer thân trên (vẫy tay, bưng tô...) đè lên tay lúc đi → tắt khi đi để tay đánh theo bước
+        for (int i = 1; i < npcAnim.layerCount; i++) npcAnim.SetLayerWeight(i, on ? 0f : 1f);
         foreach (AnimatorControllerParameter p in npcAnim.parameters)
             if (p.name == "Walking" && p.type == AnimatorControllerParameterType.Bool) { npcAnim.SetBool("Walking", on); return; }
     }
@@ -211,13 +293,15 @@ public class DeliveryDoor : MonoBehaviour
         Vector3 pos = cam.transform.position + back * d;
         pos.y = npc.transform.position.y; // giữ độ cao sàn đã đặt sẵn trong scene
         npc.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(-back));
+        ScareEffect.Trigger();
     }
 
     // mở: NPC (đứng sẵn sau cánh cửa) hiện trước rồi cửa mở ra; đóng: cửa khép xong NPC mới ẩn (Appear/Leave lo bật/tắt NPC)
     IEnumerator SwingDoor(bool open)
     {
         Quaternion from = doorHinge.localRotation;
-        Quaternion to = open ? doorClosed * Quaternion.Euler(0f, doorAngle, 0f) : doorClosed;
+        // xoay quanh trục đứng của cha (cửa xuất từ Blender hay bị xoay 270° X → trục Y riêng nằm ngang)
+        Quaternion to = open ? Quaternion.Euler(0f, doorAngle, 0f) * doorClosed : doorClosed;
         for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f)
         {
             doorHinge.localRotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t));
@@ -229,7 +313,9 @@ public class DeliveryDoor : MonoBehaviour
     IEnumerator DeliverRoutine()
     {
         busy = true;
+        busyDoor = this;
         playerNearby = false;
+        near.Remove(this);
         if (QuestUI.Instance != null) QuestUI.Instance.ShowNotification("Đã giao " + day.OrderLabel(orderIndex));
 
         // đưa hàng → thùng trên tay biến mất ngay (đơn cuối: DeliveryDay tự chờ thoại xong mới chốt ngày)
@@ -247,6 +333,7 @@ public class DeliveryDoor : MonoBehaviour
 
         onDelivered?.Invoke();
         busy = false;
+        if (busyDoor == this) busyDoor = null;
         // giao xong → NPC vào nhà luôn (không chờ LateUpdate)
         SetNpc(false);
     }

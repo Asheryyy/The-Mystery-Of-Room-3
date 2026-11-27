@@ -66,7 +66,7 @@ public class ChoreItem : MonoBehaviour, ISaveable
     void Update()
     {
         if (!playerNearby || IsDone) return;
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return;
+        if (DialogueManager.PlayerBusy) return;
         if (!HasItem())
         {
             if (Keyboard.current.eKey.wasPressedThisFrame) Show(missingItemText);
@@ -137,6 +137,6 @@ public class ChoreItem : MonoBehaviour, ISaveable
 
     static void Show(string msg)
     {
-        if (QuestUI.Instance != null) QuestUI.Instance.ShowNotification(msg);
+        if (QuestUI.Instance != null) QuestUI.Instance.ShowNotification(msg, msg.StartsWith("Xong") ? 1f : 3f); // báo xong việc: ~1s cho thấy rồi tắt
     }
 }

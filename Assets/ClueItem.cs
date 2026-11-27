@@ -62,6 +62,7 @@ public class ClueItem : MonoBehaviour
     }
 
     bool playerNearby = false;
+    static int handledFrame = -1;
 
     void Awake()
     {
@@ -112,8 +113,11 @@ public class ClueItem : MonoBehaviour
 
     void Update()
     {
-        if (!playerNearby || DialogueManager.Instance.IsActive) return;
+        if (!playerNearby || DialogueManager.PlayerBusy) return;
         if (!autoTrigger && !Keyboard.current.eKey.wasPressedThisFrame) return;
+        // 2 manh mối nằm sát nhau (tóc giả + giấy tiền chuộc) → 1 lần bấm E chỉ nhặt 1 món
+        if (!autoTrigger && handledFrame == Time.frameCount) return;
+        if (!autoTrigger) handledFrame = Time.frameCount;
 
         playerNearby = false;
         foundClues.Add(clueId);

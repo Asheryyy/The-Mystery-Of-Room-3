@@ -96,7 +96,7 @@ public class KnockWall : MonoBehaviour, ISaveable
     void Update()
     {
         if (!playerNearby || answered || busy) return;
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return;
+        if (DialogueManager.PlayerBusy) return;
         if (Keyboard.current.eKey.wasPressedThisFrame) StartCoroutine(Answer());
     }
 

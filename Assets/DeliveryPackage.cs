@@ -48,7 +48,7 @@ public class DeliveryPackage : MonoBehaviour
 
     void Update()
     {
-        if (!playerNearby || DialogueManager.Instance.IsActive) return;
+        if (!playerNearby || DialogueManager.PlayerBusy) return;
         if (!Keyboard.current.eKey.wasPressedThisFrame) return;
         if (day.PickUp(orderIndex))
         {

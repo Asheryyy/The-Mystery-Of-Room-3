@@ -19,6 +19,8 @@ public class CutscenePlayer : MonoBehaviour
     [SerializeField] private UnityEvent onFinished;
     [Tooltip("Thoại sau khi chiếu xong — câu nào có Quest To Give sẽ giao quest (vd: đi ngủ qua ngày 4)")]
     [SerializeField] private DialogueLine[] linesAfter;
+    [Tooltip("Nhạc nền game (NhacNen): tạm dừng lúc chiếu để không chồng lên nhạc cutscene, chiếu xong phát tiếp")]
+    [SerializeField] private AudioSource musicToPause;
 
     PlayableDirector director;
     bool played;
@@ -28,6 +30,8 @@ public class CutscenePlayer : MonoBehaviour
         director = GetComponent<PlayableDirector>();
         director.stopped += _ =>
         {
+            // phát tiếp TRƯỚC onFinished: màn kết thúc thấy nhạc đang chạy → tự mờ dần rồi đổi nhạc ending
+            if (musicToPause != null) musicToPause.UnPause();
             onFinished?.Invoke();
             if (linesAfter != null && linesAfter.Length > 0 && DialogueManager.Instance != null)
                 DialogueManager.Instance.StartDialogue(linesAfter);
@@ -39,10 +43,14 @@ public class CutscenePlayer : MonoBehaviour
     [ContextMenu("Play (test)")] // lúc đang Play game: chuột phải component → Play (test) để xem cutscene ngay
     public void Play()
     {
+        // bấm "Play (test)" lúc chưa Play game sẽ tắt Player... ngay trong scene đang chỉnh → vào game mất camera
+        if (!Application.isPlaying) { Debug.LogWarning("[CutscenePlayer] Chỉ dùng Play (test) khi đang Play game", this); return; }
+        if (director == null) director = GetComponent<PlayableDirector>();
         if (played) return;
         played = true;
         foreach (GameObject go in hideDuring) if (go != null) go.SetActive(false);
         foreach (GameObject go in showDuring) if (go != null) go.SetActive(true);
+        if (musicToPause != null) musicToPause.Pause();
         director.Play();
     }
 }

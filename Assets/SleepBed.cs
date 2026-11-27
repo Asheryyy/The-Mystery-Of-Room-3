@@ -69,7 +69,7 @@ public class SleepBed : MonoBehaviour, ISaveable
     void Update()
     {
         if (!playerNearby || sleeping || slept || !CanSleep()) return;
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return;
+        if (DialogueManager.PlayerBusy) return;
         if (Keyboard.current.eKey.wasPressedThisFrame) StartCoroutine(Sleep());
     }
 

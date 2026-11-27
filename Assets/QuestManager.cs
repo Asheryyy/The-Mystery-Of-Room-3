@@ -18,7 +18,7 @@ public class QuestManager : MonoBehaviour
         activeQuests.Add(quest);
         Debug.Log("StartQuest gọi: " + quest.questId);
         QuestUI.Instance.ShowQuestNotification(quest.questName);
-        SaveSystem.RequestAutoSave(); // checkpoint mỗi khi nhận nhiệm vụ mới
+        SaveSystem.RequestAutoSave(quest.questId); // checkpoint mỗi khi nhận nhiệm vụ mới
     }
     public void CompleteQuest(string id)
     {

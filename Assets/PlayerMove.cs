@@ -57,7 +57,7 @@ public class PlayerMove : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if(DialogueManager.Instance.IsActive || ChoiceEvent.IsOpen) return;
+        if(DialogueManager.PlayerBusy) { animator.SetFloat("Speed", 0f); return; }
         // Đang bị dịch chuyển (CharacterController tạm tắt) → đứng yên
         if(!controller.enabled) return;
         // Block input khi đang pause

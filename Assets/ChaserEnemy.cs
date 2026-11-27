@@ -55,7 +55,7 @@ public class ChaserEnemy : MonoBehaviour
 
     [Header("=== CHONG TRA (cần có dao) ===")]
     [Tooltip("Có vật này (Clue Id, vd: con_dao) thì khi hắn lại gần sẽ được chống trả thay vì bị bắt ngay")]
-    [SerializeField] private string fightItemId = "con_dao";
+    [SerializeField] private string fightItemId = "";   // trống = chạm mặt là bị bắt luôn (bỏ màn cầm dao vật lộn)
     [Tooltip("Hắn lại gần trong khoảng này → bắt đầu vật lộn")]
     [SerializeField] private float fightRange = 2.2f;
     [Tooltip("Phải bấm E bao nhiêu lần...")]
@@ -73,10 +73,14 @@ public class ChaserEnemy : MonoBehaviour
 
     void OnEnable()
     {
+        chasing = caught = fighting = false; // bật lại lần nữa (vd: giang hồ hẻm) thì đuổi lại từ đầu
         GameObject p = GameObject.FindWithTag("Player");
         player = p != null ? p.transform : null;
         agent = GetComponent<NavMeshAgent>();
-        anim = GetComponentInChildren<Animator>();
+        // object gốc có thể dính Animator thừa (mesh tĩnh, avatar không phải người) → ưu tiên Animator của model người bên trong
+        anim = null;
+        foreach (Animator a in GetComponentsInChildren<Animator>())
+            if (anim == null || (a.isHuman && !anim.isHuman)) anim = a;
         if (agent != null) { agent.speed = speed; agent.isStopped = true; }
         StartCoroutine(Begin());
     }

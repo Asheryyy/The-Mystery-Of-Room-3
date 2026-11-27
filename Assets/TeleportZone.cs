@@ -47,12 +47,31 @@ public class TeleportZone : MonoBehaviour
     [SerializeField] private string lockedWhileQuestActive;
     [Tooltip("Hiện khi bấm E lúc cửa đang khóa")]
     [SerializeField] private string lockedText = "Cửa khóa rồi...";
+    [Tooltip("Hiện ngay khi bước vào vùng lúc cửa còn khóa (vd: cửa sổ 302 trước khi cứu người). Để trống = không")]
+    [SerializeField] private string lockedEnterText;
+    [Tooltip("Đang làm quest này (vd: nghi_ngoi) thì phải có manh mối Clue Lock Id mới vào được (để trống = không dùng)")]
+    [SerializeField] private string clueLockQuest;
+    [Tooltip("Manh mối phải nhặt trước (vd: giay_im_lang — tờ giấy trước cửa)")]
+    [SerializeField] private string clueLockId;
+    [SerializeField] private string clueLockText = "Hình như có gì đó dưới chân cửa...";
+    [Tooltip("Thêm các khóa kiểu trên cho ngày khác (vd: ngày 3 phải đọc tờ giấy dán trên cửa)")]
+    [SerializeField] private ClueLock[] moreClueLocks;
+
+    [System.Serializable]
+    public class ClueLock
+    {
+        [Tooltip("Đang làm quest này thì khóa...")] public string quest;
+        [Tooltip("...tới khi có manh mối này")] public string clueId;
+        public string text = "Trên cửa có dán tờ giấy gì đó...";
+    }
     [Tooltip("Các object chỉ hiện khi đã mở khóa (mũi tên, đèn, cánh cửa sáng...)")]
     [SerializeField] private GameObject[] showWhenUnlocked;
 
     [Header("=== SU KIEN ===")]
     [Tooltip("Gọi lúc màn hình đang đen, ngay sau khi dịch chuyển (vd: TimeOfDaySwitch.SetNight)")]
     [SerializeField] private UnityEvent onTeleported;
+    [Tooltip("Gọi khi đã tới nơi và màn hình sáng lại (vd: bảng lựa chọn, cutscene, ClueBranch)")]
+    [SerializeField] private UnityEvent onArrived;
 
     // Chạy hiệu ứng trên 1 object riêng luôn bật → dù On Teleported có tắt
     // chính cửa này (vd: cửa nằm trong phòng bị SetActive false) thì fade vẫn chạy hết
@@ -83,18 +102,28 @@ public class TeleportZone : MonoBehaviour
     bool IsUnlocked()
     {
         if (QuestManager.Instance == null) return string.IsNullOrEmpty(requiredQuestId);
-        if (!string.IsNullOrEmpty(lockedWhileQuestActive))
-        {
-            Quest q = QuestManager.Instance.GetQuest(lockedWhileQuestActive);
-            if (q != null && q.isActive && !q.isCompleted) return false; // đang làm quest đó → khóa
-        }
+        if (QuestRunning(lockedWhileQuestActive) || ClueLocked()) return false; // đang làm quest đó / chưa nhặt manh mối → khóa
         return string.IsNullOrEmpty(requiredQuestId) || QuestManager.Instance.GetQuest(requiredQuestId) != null;
     }
 
+    static bool QuestRunning(string id) =>
+        !string.IsNullOrEmpty(id) && QuestManager.Instance != null &&
+        QuestManager.Instance.GetQuest(id) is Quest q && q.isActive && !q.isCompleted;
+
+    // lý do đang khóa vì chưa xem manh mối (null = không khóa)
+    string ClueLockReason()
+    {
+        if (!string.IsNullOrEmpty(clueLockId) && QuestRunning(clueLockQuest) && !ClueItem.HasFound(clueLockId)) return clueLockText;
+        if (moreClueLocks != null)
+            foreach (ClueLock l in moreClueLocks)
+                if (l != null && !string.IsNullOrEmpty(l.clueId) && QuestRunning(l.quest) && !ClueItem.HasFound(l.clueId)) return l.text;
+        return null;
+    }
+
+    bool ClueLocked() => ClueLockReason() != null;
+
     // Cửa bị khóa tạm (đã từng mở được) → bấm E hiện lý do
-    bool TemporarilyLocked() =>
-        !string.IsNullOrEmpty(lockedWhileQuestActive) && QuestManager.Instance != null &&
-        QuestManager.Instance.GetQuest(lockedWhileQuestActive) is Quest q && q.isActive && !q.isCompleted;
+    bool TemporarilyLocked() => QuestRunning(lockedWhileQuestActive) || ClueLocked();
 
     void SetUnlocked(bool value)
     {
@@ -109,9 +138,12 @@ public class TeleportZone : MonoBehaviour
         playerInside = other.gameObject;
         if (TemporarilyLocked())
         {
-            if (QuestUI.Instance != null && !string.IsNullOrEmpty(lockedText)) QuestUI.Instance.ShowNotification(lockedText);
+            string why = ClueLockReason() ?? lockedText;
+            if (QuestUI.Instance != null && !string.IsNullOrEmpty(why)) QuestUI.Instance.ShowNotification(why);
             return;
         }
+        if (!unlocked && !string.IsNullOrEmpty(lockedEnterText) && QuestUI.Instance != null)
+            QuestUI.Instance.ShowNotification(lockedEnterText);
         if (!unlocked || isTeleporting) return;
         if (destination == null)
         {
@@ -140,10 +172,19 @@ public class TeleportZone : MonoBehaviour
             SetUnlocked(now);
             if (now && playerInside != null && requirePressE && QuestUI.Instance != null)
                 QuestUI.Instance.ShowNotification(hintText);
+            // đang đứng sẵn trong vùng lúc cửa vừa mở (không cần bấm E) → tele luôn
+            if (now && playerInside != null && !requirePressE && !isTeleporting && destination != null)
+                Runner.StartCoroutine(DoTeleport(playerInside));
         }
 
-        if (!unlocked || !requirePressE || playerInside == null || isTeleporting) return;
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return;
+        if (!requirePressE || playerInside == null || isTeleporting || DialogueManager.PlayerBusy) return;
+        if (!unlocked)
+        {
+            // bấm E vào cửa đang khóa tạm → nhắc lý do (vd: đọc tờ giấy trước)
+            if (Keyboard.current.eKey.wasPressedThisFrame && TemporarilyLocked() && QuestUI.Instance != null)
+                QuestUI.Instance.ShowNotification(ClueLockReason() ?? lockedText);
+            return;
+        }
         if (destination != null && Keyboard.current.eKey.wasPressedThisFrame)
             Runner.StartCoroutine(DoTeleport(playerInside));
     }
@@ -198,6 +239,11 @@ public class TeleportZone : MonoBehaviour
         }
 
         isTeleporting = false;
+
+        // đã tới nơi + màn hình sáng lại → mới chạy event cần người chơi nhìn thấy
+        // (bảng lựa chọn dừng thời gian: chạy trong lúc đang tele sẽ kẹt màn đen)
+        try { onArrived?.Invoke(); }
+        catch (System.Exception e) { Debug.LogException(e, this); }
     }
 
     // ──────────────────────────────────────────────

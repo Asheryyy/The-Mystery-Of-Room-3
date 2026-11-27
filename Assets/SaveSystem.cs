@@ -48,6 +48,39 @@ public class SaveSystem : MonoBehaviour
     static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
     public static bool HasSave => File.Exists(FilePath);
 
+    // ── Chọn ngày ở menu: mỗi ngày là 1 bản lưu "điểm khởi đầu" đóng gói sẵn (Resources/Checkpoints/*.json) ──
+    /// quest bắt đầu ngày → tên file checkpoint
+    public static readonly Dictionary<string, string> DayCheckpoints = new Dictionary<string, string>
+    {
+        { "giao_hang_ngay2", "Ngay2" },   // ngủ dậy sáng ngày 2 (nhận việc giao hàng luôn, không còn tờ phiếu)
+        { "giao_hang_ngay3", "Ngay3" },   // ngủ dậy sáng ngày 3
+        { "tieng_go",        "Dem3"  },   // ngủ dậy "Đêm hôm đó..."
+    };
+    static string pendingJson;
+
+    public static TextAsset FindCheckpoint(string name) => Resources.Load<TextAsset>("Checkpoints/" + name);
+
+    /// Nút chọn ngày ở menu chỉ mở khi người chơi đã tự chơi tới đầu ngày đó (lưu trong PlayerPrefs, không mất khi xóa save)
+    public static bool DayUnlocked(string checkpointName) => PlayerPrefs.GetInt("MoNgay_" + checkpointName, 0) == 1;
+
+    public static void UnlockDayFor(string questId)
+    {
+        if (questId == null || !DayCheckpoints.TryGetValue(questId, out string cp) || DayUnlocked(cp)) return;
+        PlayerPrefs.SetInt("MoNgay_" + cp, 1);
+        PlayerPrefs.Save();
+    }
+
+    /// Nạp checkpoint ở lần load scene tới (giống nút Tiếp tục nhưng lấy từ checkpoint, KHÔNG đụng save.json)
+    public static string PrepareCheckpoint(string json)
+    {
+        SaveData d = null;
+        try { d = JsonUtility.FromJson<SaveData>(json); } catch (Exception e) { Debug.LogWarning("[Save] Checkpoint hỏng: " + e.Message); }
+        if (d == null || string.IsNullOrEmpty(d.scene)) return null;
+        pendingJson = json;
+        LoadOnNextScene = true;
+        return d.scene;
+    }
+
     public static SaveData ReadSave()
     {
         try { return HasSave ? JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath)) : null; }
@@ -75,13 +108,17 @@ public class SaveSystem : MonoBehaviour
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         defaults.Clear();
-        foreach (Transform t in AllTransforms(scene)) defaults[PathOf(t)] = t.gameObject.activeSelf;
+        // manh mối do cutscene trao (tin_tuong, giay_so_dien_thoai...) không có ClueItem tự xóa → chơi lại/chơi mới phải sạch; tải save thì LoadRoutine nạp lại
+        ClueItem.RestoreFound(null);
+        var paths = BuildPaths(scene);
+        foreach (Transform t in AllTransforms(scene)) defaults[paths[t]] = t.gameObject.activeSelf;
 
         IsLoading = false;
         if (!LoadOnNextScene) return;
         LoadOnNextScene = false;
 
-        SaveData d = ReadSave();
+        SaveData d = pendingJson != null ? JsonUtility.FromJson<SaveData>(pendingJson) : ReadSave();
+        pendingJson = null;
         if (d == null || d.scene != scene.name) return;
         IsLoading = true;
         StartCoroutine(LoadRoutine(scene, d));
@@ -114,14 +151,15 @@ public class SaveSystem : MonoBehaviour
     }
 
     /// Tự lưu (checkpoint): chờ tới lúc lưu được rồi mới lưu, không báo gì
-    public static void RequestAutoSave()
+    public static void RequestAutoSave(string startedQuestId = null)
     {
+        UnlockDayFor(startedQuestId);
         if (inst == null || IsLoading) return;
         if (inst.autoSave != null) inst.StopCoroutine(inst.autoSave);
-        inst.autoSave = inst.StartCoroutine(inst.AutoSaveRoutine());
+        inst.autoSave = inst.StartCoroutine(inst.AutoSaveRoutine(startedQuestId));
     }
 
-    IEnumerator AutoSaveRoutine()
+    IEnumerator AutoSaveRoutine(string startedQuestId)
     {
         yield return null;
         float waited = 0f;
@@ -131,11 +169,24 @@ public class SaveSystem : MonoBehaviour
             waited += Time.unscaledDeltaTime;
             yield return null;
         }
-        if (CanSave(out reason)) WriteSave();
+        if (CanSave(out reason))
+        {
+            string json = WriteSave();
+#if UNITY_EDITOR
+            // chơi thử trong Editor: tới đầu mỗi ngày → tự chụp checkpoint cho nút chọn ngày ở menu
+            if (startedQuestId != null && DayCheckpoints.TryGetValue(startedQuestId, out string cp))
+            {
+                Directory.CreateDirectory("Assets/Resources/Checkpoints");
+                File.WriteAllText("Assets/Resources/Checkpoints/" + cp + ".json", json);
+                UnityEditor.AssetDatabase.ImportAsset("Assets/Resources/Checkpoints/" + cp + ".json");
+                Debug.Log("[Save] Đã chụp checkpoint " + cp);
+            }
+#endif
+        }
         autoSave = null;
     }
 
-    void WriteSave()
+    string WriteSave()
     {
         Scene scene = SceneManager.GetActiveScene();
         SaveData d = new SaveData { scene = scene.name, savedAt = DateTime.Now.ToString("dd/MM/yyyy HH:mm") };
@@ -146,22 +197,25 @@ public class SaveSystem : MonoBehaviour
         if (QuestManager.Instance != null) d.quests = new List<Quest>(QuestManager.Instance.GetActiveQuests());
         d.clues = new List<string>(ClueItem.AllFound);
 
+        var paths = BuildPaths(scene);
         foreach (Transform t in AllTransforms(scene))
         {
-            string p = PathOf(t);
+            string p = paths[t];
             bool a = t.gameObject.activeSelf;
             if (defaults.TryGetValue(p, out bool def) && def == a) continue;
             (a ? d.activeOn : d.activeOff).Add(p);
         }
 
-        foreach (var (key, s) in AllSaveables(scene))
+        foreach (var (key, _, s) in AllSaveables(scene, paths))
         {
             d.stateKeys.Add(key);
             d.stateValues.Add(s.CaptureState());
         }
 
-        File.WriteAllText(FilePath, JsonUtility.ToJson(d));
+        string json = JsonUtility.ToJson(d);
+        File.WriteAllText(FilePath, json);
         Debug.Log($"[Save] Đã lưu ({d.quests.Count} nhiệm vụ, {d.clues.Count} manh mối) → {FilePath}");
+        return json;
     }
 
     // ──────────────────────────────────────────────
@@ -173,8 +227,13 @@ public class SaveSystem : MonoBehaviour
         yield return null; // chờ các Start() chạy xong
 
         // 1. bật/tắt object
+        var paths = BuildPaths(scene);
         var map = new Dictionary<string, GameObject>();
-        foreach (Transform t in AllTransforms(scene)) map[PathOf(t)] = t.gameObject;
+        foreach (Transform t in AllTransforms(scene))
+        {
+            map[paths[t]] = t.gameObject;
+            map.TryAdd(LegacyPathOf(t), t.gameObject); // save cũ (kiểu đường dẫn theo số thứ tự)
+        }
         foreach (string p in d.activeOff) if (map.TryGetValue(p, out GameObject go)) go.SetActive(false);
         foreach (string p in d.activeOn)  if (map.TryGetValue(p, out GameObject go)) go.SetActive(true);
 
@@ -185,8 +244,8 @@ public class SaveSystem : MonoBehaviour
         // 3. trạng thái từng script
         var states = new Dictionary<string, string>();
         for (int i = 0; i < d.stateKeys.Count && i < d.stateValues.Count; i++) states[d.stateKeys[i]] = d.stateValues[i];
-        foreach (var (key, s) in AllSaveables(scene))
-            if (states.TryGetValue(key, out string v))
+        foreach (var (key, legacyKey, s) in AllSaveables(scene, paths))
+            if (states.TryGetValue(key, out string v) || states.TryGetValue(legacyKey, out v))
             {
                 try { s.RestoreState(v); }
                 catch (Exception e) { Debug.LogWarning($"[Save] Lỗi khôi phục {key}: {e.Message}"); }
@@ -229,20 +288,41 @@ public class SaveSystem : MonoBehaviour
                 if (!(t is RectTransform)) yield return t;
     }
 
-    static IEnumerable<(string, ISaveable)> AllSaveables(Scene scene)
+    static IEnumerable<(string, string, ISaveable)> AllSaveables(Scene scene, Dictionary<Transform, string> paths)
     {
         foreach (GameObject root in scene.GetRootGameObjects())
             foreach (MonoBehaviour mb in root.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (!(mb is ISaveable s)) continue;
                 // nhiều component cùng loại trên 1 object → thêm số thứ tự
-                int idx = Array.IndexOf(mb.GetComponents(mb.GetType()), mb);
-                yield return (PathOf(mb.transform) + "|" + mb.GetType().Name + "|" + idx, s);
+                string suffix = "|" + mb.GetType().Name + "|" + Array.IndexOf(mb.GetComponents(mb.GetType()), mb);
+                yield return (paths[mb.transform] + suffix, LegacyPathOf(mb.transform) + suffix, s);
             }
     }
 
-    // đường dẫn duy nhất: tên + vị trí trong cha (2 object trùng tên vẫn phân biệt được)
-    static string PathOf(Transform t)
+    /// Đường dẫn mỗi object: "/tên#k" với k = thứ tự trong các anh em CÙNG TÊN.
+    /// Thêm/xóa/đổi chỗ object khác không làm lệch, và không phụ thuộc thứ tự object gốc
+    /// (bản build có thể xếp object gốc khác Editor → kiểu cũ theo số thứ tự bị lệch hết).
+    public static Dictionary<Transform, string> BuildPaths(Scene scene)
+    {
+        var paths = new Dictionary<Transform, string>();
+        var rootCount = new Dictionary<string, int>();
+        foreach (GameObject root in scene.GetRootGameObjects()) AddPath(root.transform, "", rootCount, paths);
+        return paths;
+    }
+
+    static void AddPath(Transform t, string parentPath, Dictionary<string, int> siblingCount, Dictionary<Transform, string> paths)
+    {
+        siblingCount.TryGetValue(t.name, out int k);
+        siblingCount[t.name] = k + 1;
+        string p = parentPath + "/" + t.name + "#" + k;
+        paths[t] = p;
+        var childCount = new Dictionary<string, int>();
+        foreach (Transform c in t) AddPath(c, p, childCount, paths);
+    }
+
+    // kiểu cũ: tên + vị trí trong cha — chỉ để đọc file save cũ
+    static string LegacyPathOf(Transform t)
     {
         var sb = new StringBuilder();
         for (; t != null; t = t.parent) sb.Insert(0, "/" + t.name + "#" + t.GetSiblingIndex());

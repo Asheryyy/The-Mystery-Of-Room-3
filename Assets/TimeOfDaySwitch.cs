@@ -80,6 +80,13 @@ public class TimeOfDaySwitch : MonoBehaviour
     {
         Current = Mode.Morning;
         Apply(false, morningSunRotation, morningSunColor, morningSunIntensity, morningAmbient, morningSkybox);
+        // sáng: ánh sáng môi trường 3 tầng (trời/ngang/đất) + bóng mặt trời dịu → sáng đều khắp nơi, không chỗ chói chỗ đen
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor     = morningAmbient * 1.35f;
+        RenderSettings.ambientEquatorColor = morningAmbient * 1.1f;
+        RenderSettings.ambientGroundColor  = morningAmbient * 0.75f;
+        if (sun != null) sun.shadowStrength = 0.55f;
+        DynamicGI.UpdateEnvironment();
         foreach (GameObject go in afternoonObjects) if (go != null) go.SetActive(false);
         foreach (GameObject go in morningObjects)   if (go != null) go.SetActive(true);
     }
@@ -93,6 +100,7 @@ public class TimeOfDaySwitch : MonoBehaviour
             sun.transform.rotation = Quaternion.Euler(rot);
             sun.color = color;
             sun.intensity = intensity;
+            sun.shadowStrength = 1f;
         }
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight = ambient;

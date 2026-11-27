@@ -16,7 +16,7 @@ using System.Linq;
 public static class XeDenPhaGoodEnd
 {
     const float QuayDauGiay = 1.5f;   // thời gian quay đầu xe
-    const float QuangDuong = 25f;     // chạy xa bao nhiêu mét trong shot XeChayDi
+    const float QuangDuong = 6f;      // chạy xa bao nhiêu mét trong shot XeChayDi (map B3: ra giữa sân trống rồi cắt, không tới dãy nhà bên kia hẻm)
     const float LuiTocDo = 4f;        // tốc độ lùi lúc quay đầu (m/s) → lùi ra khoảng 4m
 
     /// Mở Scene View nhìn vào sân chơi → chạy menu này: xe đỗ đúng điểm giữa màn hình, đèn chiếu về phía bạn đang nhìn.

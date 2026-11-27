@@ -29,6 +29,8 @@ using System.Collections;
 public class EndScreenManager : MonoBehaviour
 {
     public static EndScreenManager Instance { get; private set; }
+    /// Đang hiện màn kết thúc / credits (menu tạm dừng không được mở đè lên)
+    public static bool IsShowing { get; private set; }
 
     [Header("=== UI ===")]
     [SerializeField] private CanvasGroup endCanvasGroup;
@@ -70,11 +72,32 @@ public class EndScreenManager : MonoBehaviour
     [SerializeField] private AudioClip   badEndMusic;
     [SerializeField] private AudioClip   goodEndMusic;
 
+    [Header("=== CREDITS (sau Good End) ===")]
+    [Tooltip("Good End xong thì cuộn credits từ dưới lên. Giữ Space/Enter/chuột = cuộn nhanh, Esc = bỏ qua")]
+    [SerializeField] private bool  playCreditsAfterGoodEnd = true;
+    [Tooltip("Chữ GOOD END hiện bao lâu rồi mới cuộn credits (giây)")]
+    [SerializeField] private float creditsDelay = 5f;
+    [Tooltip("Tốc độ cuộn (pixel/giây, theo màn 1080p)")]
+    [SerializeField] private float creditsSpeed = 70f;
+    [TextArea(15, 60)]
+    [SerializeField] private string creditsText =
+        "<size=80><b>BÍ ẨN</b></size>\n<size=80><b>CĂN PHÒNG SỐ 3</b></size>\n\n\n\n" +
+        "<size=34><color=#9a9a9a>THỰC HIỆN</color></size>\n<size=46>Asheryyy</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>KỊCH BẢN & THIẾT KẾ GAME</color></size>\n<size=46>Asheryyy</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>CÔNG CỤ</color></size>\n<size=40>Unity 6 (Universal Render Pipeline)\nBlender\nVisual Studio Code</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>MÔ HÌNH 3D</color></size>\n<size=40>Meshy AI\nTripo AI</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>ASSET SỬ DỤNG</color></size>\n<size=40>Brick Project Studio\nZNS3D – Vintage Living Room Game Pack\nPolyzero – Electric Cables\nCodersan – Third Person Character\nFree Wood Door Pack\nAK Studio Art\nGabies Assets\nLow Poly Stylized Knife Pack\nSpaceZeta – Plastic Trash Bins\nGardening Tools Pack</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>ÂM THANH</color></size>\n<size=40>Freesound.org\nsnarcle – Rain on sheet roof\nthemrangelgames584 – Jumpscare</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>PHÔNG CHỮ</color></size>\n<size=40>Roboto Condensed (Google Fonts)</size>\n\n\n" +
+        "<size=34><color=#9a9a9a>GÓI UNITY</color></size>\n<size=40>Cinemachine · Timeline · TextMesh Pro\nInput System · AI Navigation · ProBuilder</size>\n\n\n\n\n" +
+        "<size=56>Cảm ơn bạn đã chơi!</size>\n\n<size=32><color=#9a9a9a>© 2026</color></size>";
+
     // ──────────────────────────────────────────────
     void Awake()
     {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        IsShowing = false;   // static giữ qua lần chơi lại → reset
 
         // Ẩn màn hình kết thúc khi bắt đầu
         if (endCanvasGroup != null) endCanvasGroup.alpha = 0f;
@@ -104,7 +127,107 @@ public class EndScreenManager : MonoBehaviour
     {
         string title = defaultGoodEndTitle;
         string body  = string.IsNullOrEmpty(bodyText) ? defaultGoodEndBody : bodyText;
-        StartCoroutine(ShowEndScreen(title, body, goodEndTitleColor, goodEndMusic));
+        StartCoroutine(GoodEndThenCredits(title, body));
+    }
+
+    IEnumerator GoodEndThenCredits(string title, string body)
+    {
+        yield return ShowEndScreen(title, body, goodEndTitleColor, goodEndMusic);
+        if (playCreditsAfterGoodEnd && !string.IsNullOrEmpty(creditsText)) yield return RollCredits();
+    }
+
+    // ──────────────────────────────────────────────
+    //  Credits cuộn từ dưới lên (dựng UI bằng code, nằm trên EndPanel)
+    // ──────────────────────────────────────────────
+
+    IEnumerator RollCredits()
+    {
+        if (endPanel == null) yield break;
+        Button[] buttons = endPanel.GetComponentsInChildren<Button>(true);
+        foreach (Button b in buttons) b.gameObject.SetActive(false);   // ẩn nút lúc đang cuộn
+
+        // GOOD END đứng một lúc → mờ dần đi
+        yield return WaitOrSkip(creditsDelay);
+        Color tc = endTitleText != null ? endTitleText.color : Color.white;
+        Color bc = endBodyText  != null ? endBodyText.color  : Color.white;
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1.2f)
+        {
+            if (endTitleText != null) endTitleText.color = new Color(tc.r, tc.g, tc.b, tc.a * (1f - t));
+            if (endBodyText  != null) endBodyText.color  = new Color(bc.r, bc.g, bc.b, bc.a * (1f - t));
+            yield return null;
+        }
+        if (endTitleText != null) endTitleText.gameObject.SetActive(false);
+        if (endBodyText  != null) endBodyText.gameObject.SetActive(false);
+        Transform line = endPanel.transform.Find("DuongKe");   // đường kẻ trang trí dưới tiêu đề
+        if (line != null) line.gameObject.SetActive(false);
+
+        // khung cắt + khối chữ dài
+        var view = new GameObject("[Credits]", typeof(RectTransform), typeof(RectMask2D));
+        var viewRt = (RectTransform)view.transform;
+        viewRt.SetParent(endPanel.transform, false);
+        viewRt.SetAsFirstSibling();   // vẽ dưới 2 nút Chơi lại / Menu chính
+        viewRt.anchorMin = Vector2.zero; viewRt.anchorMax = Vector2.one;
+        viewRt.offsetMin = viewRt.offsetMax = Vector2.zero;
+        // nền đen đặc (EndPanel vốn trong suốt một nửa → chữ xám khó đọc trên cảnh game)
+        var bg = view.AddComponent<Image>();
+        bg.raycastTarget = false;
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime)
+        {
+            bg.color = new Color(0f, 0f, 0f, t);
+            yield return null;
+        }
+        bg.color = Color.black;
+
+        var txtGo = new GameObject("Chu", typeof(RectTransform));
+        var rt = (RectTransform)txtGo.transform;
+        rt.SetParent(viewRt, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);   // neo đáy màn hình
+        rt.pivot = new Vector2(0.5f, 1f);                       // mép trên khối chữ
+        rt.sizeDelta = new Vector2(1400f, 100f);
+        var txt = txtGo.AddComponent<TextMeshProUGUI>();
+        if (endTitleText != null) txt.font = endTitleText.font;  // font có dấu tiếng Việt
+        txt.text = creditsText;
+        txt.alignment = TextAlignmentOptions.Top;
+        txt.color = Color.white;
+        txt.raycastTarget = false;
+        txt.ForceMeshUpdate();
+        float height = txt.preferredHeight;
+        rt.sizeDelta = new Vector2(1400f, height);
+
+        // chạy từ ngay dưới đáy màn hình lên tới khi mép dưới khối chữ ra khỏi giữa màn hình
+        // (dòng cuối "Cảm ơn bạn đã chơi!" dừng lại ở giữa)
+        float screenH = viewRt.rect.height;
+        float endY = screenH * 0.5f + height - 60f;
+        float y = 0f;
+        rt.anchoredPosition = new Vector2(0f, y);
+        while (y < endY)
+        {
+            if (Input_Skip()) { y = endY; break; }
+            float speed = creditsSpeed * (Input_Fast() ? 5f : 1f);
+            y += speed * Time.unscaledDeltaTime;
+            rt.anchoredPosition = new Vector2(0f, y);
+            yield return null;
+        }
+        rt.anchoredPosition = new Vector2(0f, endY);
+
+        yield return WaitOrSkip(1.5f);
+        foreach (Button b in buttons) b.gameObject.SetActive(true);
+    }
+
+    IEnumerator WaitOrSkip(float seconds)
+    {
+        for (float t = 0f; t < seconds && !Input_Skip(); t += Time.unscaledDeltaTime) yield return null;
+        yield return null;   // cú bấm bỏ qua không bị tính sang bước sau
+    }
+
+    static bool Input_Skip() =>
+        UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame;
+
+    static bool Input_Fast()
+    {
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        var ms = UnityEngine.InputSystem.Mouse.current;
+        return (kb != null && (kb.spaceKey.isPressed || kb.enterKey.isPressed)) || (ms != null && ms.leftButton.isPressed);
     }
 
     // ──────────────────────────────────────────────
@@ -130,6 +253,7 @@ public class EndScreenManager : MonoBehaviour
     private IEnumerator ShowEndScreen(string title, string body, Color titleColor, AudioClip music)
     {
         // dọn UI trong game (ô nhiệm vụ, chữ "BẤM LIÊN TỤC [E]...") để không đè lên màn hình kết thúc
+        IsShowing = true;
         if (QuestUI.Instance != null) QuestUI.Instance.HideAll();
         SaveSystem.DeleteSave(); // chơi xong → xóa save, lần sau "Tiếp tục" không vào lại đoạn cuối
         // Khoá input người chơi

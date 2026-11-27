@@ -46,6 +46,6 @@ public class ChoreGroup : MonoBehaviour, ISaveable
 
     static void Show(string msg)
     {
-        if (QuestUI.Instance != null) QuestUI.Instance.ShowNotification(msg);
+        if (QuestUI.Instance != null) QuestUI.Instance.ShowNotification(msg, 1f); // báo xong việc: hiện ~1s cho thấy rồi tắt
     }
 }

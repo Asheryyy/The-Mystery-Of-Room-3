@@ -88,6 +88,7 @@ public class GhostChase : MonoBehaviour, ISaveable
             {
                 hasDashed  = true;
                 isDashing  = true;
+                if (!scareDone) ScareEffect.Trigger(); // chỉ lần hù đầu, ma đứng ở B rồi thì vào lại không ù tai nữa
                 // KHÔNG warp — con ma lướt từ chỗ đang đứng (WaypointA) đến B
                 // → Nhớ đặt con ma tại WaypointA trong Editor!
                 Debug.Log("[Ghost] HÙ! Lao từ A → B!");

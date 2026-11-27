@@ -27,6 +27,8 @@ public class KnockoutEvent : MonoBehaviour, ISaveable
 
     [Header("=== MAN HINH ===")]
     [SerializeField] private Image fadeImage;
+    [Tooltip("Mờ dần sang đen trong bao lâu (giây). 0 = đen ngay như bị đánh; >0 cho chuyển cảnh nhẹ (vd: ăn phở xong)")]
+    [SerializeField] private float fadeOutDuration = 0f;
     [SerializeField] private TextMeshProUGUI captionText;
     [SerializeField] private string caption = "Vài giờ sau...";
     [Tooltip("Màn đen giữ bao lâu (giây)")]
@@ -82,8 +84,9 @@ public class KnockoutEvent : MonoBehaviour, ISaveable
         if (footstepBehind != null) footstepBehind.Play();
         yield return new WaitForSeconds(delayBeforeHit);
         if (hitSound != null) hitSound.Play();
-        if (camT != null) yield return Shake(camT, 0.15f);
-        SetAlpha(1f); // đen NGAY, không fade
+        if (camT != null && shakeStrength > 0f) yield return Shake(camT, 0.15f);
+        if (fadeOutDuration > 0f) yield return FadeAlpha(fadeImage != null ? fadeImage.color.a : 0f, 1f, fadeOutDuration);
+        else SetAlpha(1f); // bị đánh: đen NGAY, không fade
 
         // 4. Màn đen + chữ
         yield return new WaitForSeconds(0.8f);

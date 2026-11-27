@@ -38,6 +38,25 @@ public class MenuButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     void OnDisable() { highlighted = false; t = 0f; Apply(0f); }
 
+    /// Gắn hiệu ứng rê chuột cho mọi nút trong panel chưa có: giữ màu chữ gốc, rê vào thì sáng lên + to ra một chút.
+    public static void EnsureAll(GameObject panel)
+    {
+        if (panel == null) return;
+        foreach (Button b in panel.GetComponentsInChildren<Button>(true))
+        {
+            if (b.GetComponent<MenuButtonFx>() != null) continue;
+            TMP_Text lbl = b.GetComponentInChildren<TMP_Text>(true);
+            Color c = lbl != null ? lbl.color : Color.white; // lấy màu trước khi Awake của fx đổi chữ
+            var fx = b.gameObject.AddComponent<MenuButtonFx>();
+            fx.label = lbl;
+            fx.normalColor = c;
+            // chữ đã gần trắng thì sáng thêm không thấy → dùng màu nhấn vàng như các nút chọn ngày
+            fx.hoverColor = c.grayscale > 0.7f ? new Color(1f, 0.8f, 0.35f, c.a) : Color.Lerp(c, Color.white, 0.55f);
+            fx.hoverScale = 1.08f;
+            fx.Apply(0f);
+        }
+    }
+
     public void OnPointerEnter(PointerEventData e) => SetHighlight(true);
     public void OnPointerExit(PointerEventData e)  => SetHighlight(false);
     public void OnSelect(BaseEventData e)          => SetHighlight(true);

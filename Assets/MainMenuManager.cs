@@ -21,6 +21,12 @@ public class MainMenuManager : MonoBehaviour
     [Header("=== SCENES ===")]
     [SerializeField] private string[] chapterSceneNames = { "SampleScene", "Chapter2", "Chapter3" };
 
+    [Header("=== CHON NGAY ===")]
+    [Tooltip("Nút chọn ngày theo thứ tự: Ngày 1 (chơi mới), Ngày 2, Ngày 3, Đêm ngày 3 — nút nào chưa có checkpoint tự mờ")]
+    [SerializeField] private Button[] dayButtons;
+    // index nút → file Resources/Checkpoints/<tên>.json (index 0 = Ngày 1 = chơi mới, không cần checkpoint)
+    static readonly string[] DayCheckpointNames = { null, "Ngay2", "Ngay3", "Dem3" };
+
     [Header("=== HIEU UNG ===")]
     [SerializeField] private CanvasGroup rootCanvasGroup;
     [SerializeField] private float fadeInDuration  = 1.2f;
@@ -35,11 +41,6 @@ public class MainMenuManager : MonoBehaviour
     [SerializeField] private Slider musicVolumeSlider;
     [SerializeField] private Slider sfxVolumeSlider;
 
-    [Header("=== SETTINGS: GRAPHICS ===")]
-    [SerializeField] private TMP_Dropdown qualityDropdown;
-    [SerializeField] private TMP_Dropdown resolutionDropdown;
-    [SerializeField] private Toggle       fullscreenToggle;
-    Resolution[] resolutions;
     bool isLoading = false; // chặn event khi đang load settings
 
     [Header("=== SETTINGS: VISUAL ===")]
@@ -56,8 +57,13 @@ public class MainMenuManager : MonoBehaviour
             StartCoroutine(FadeCanvas(rootCanvasGroup, 0f, 1f, fadeInDuration));
         }
         LoadSettings();
-        InitResolutions();
         RefreshContinueButton();
+        MenuButtonFx.EnsureAll(mainPanel);
+        MenuButtonFx.EnsureAll(chapterPanel);
+        MenuButtonFx.EnsureAll(settingsPanel);
+        UIPopIn.Cascade(mainPanel);
+        UIPopIn.Cascade(chapterPanel);
+        UIPopIn.Cascade(settingsPanel);
         ShowPanel(mainPanel);
         if (bgmSource != null && !bgmSource.isPlaying) bgmSource.Play();
     }
@@ -83,37 +89,43 @@ public class MainMenuManager : MonoBehaviour
         if (continueButton != null) continueButton.interactable = d != null;
         if (continueInfoText != null) continueInfoText.text = d != null ? "Lưu lúc " + d.savedAt : "";
     }
-    public void OnChapterSelectButton()  => ShowPanel(chapterPanel);
+    public void OnChapterSelectButton()
+    {
+        // người chơi cũ (đã có save từ trước khi có khóa ngày) → mở các ngày mà save đã đi qua
+        SaveData save = SaveSystem.ReadSave();
+        if (save != null && save.quests != null) foreach (Quest q in save.quests) SaveSystem.UnlockDayFor(q.questId);
+        if (dayButtons != null)
+            for (int i = 0; i < dayButtons.Length; i++)
+                if (dayButtons[i] != null)
+                    // chưa chơi tới ngày đó → khóa (MenuButtonFx tự tô xám chữ nút không bấm được)
+                    dayButtons[i].interactable = i == 0 || (i < DayCheckpointNames.Length && SaveSystem.FindCheckpoint(DayCheckpointNames[i]) != null
+                                                            && SaveSystem.DayUnlocked(DayCheckpointNames[i]));
+        ShowPanel(chapterPanel);
+    }
     public void OnSettingsButton()       => ShowPanel(settingsPanel);
     public void OnQuitButton()           => StartCoroutine(QuitCoroutine());
 
     // CHAPTER PANEL
-    public void OnChapterButton(int chapterIndex)
+    /// Nút chọn ngày: 0 = Ngày 1 (chơi mới), 1 = Ngày 2, 2 = Ngày 3, 3 = Đêm ngày 3 (nạp checkpoint, không đụng save của người chơi)
+    public void OnChapterButton(int dayIndex)
     {
-        if (chapterIndex < 0 || chapterIndex >= chapterSceneNames.Length)
+        if (dayIndex == 0) { OnNewGameButton(); return; }
+        TextAsset cp = dayIndex < DayCheckpointNames.Length ? SaveSystem.FindCheckpoint(DayCheckpointNames[dayIndex]) : null;
+        string scene = cp != null ? SaveSystem.PrepareCheckpoint(cp.text) : null;
+        // chưa có checkpoint / scene không có trong Build Settings → bỏ qua (không thì mờ sang đen rồi kẹt)
+        if (scene == null || !Application.CanStreamedLevelBeLoaded(scene))
         {
-            Debug.LogWarning("[MainMenu] Chapter " + (chapterIndex + 1) + " chua co scene!");
+            SaveSystem.LoadOnNextScene = false;
+            Debug.LogWarning("[MainMenu] Ngày " + (dayIndex + 1) + " chưa có checkpoint");
             return;
         }
-        StartCoroutine(LoadSceneCoroutine(chapterSceneNames[chapterIndex]));
+        StartCoroutine(LoadSceneCoroutine(scene));
     }
 
     // SETTINGS - AUDIO
     public void OnMasterVolumeChanged(float val) { if (isLoading) return; AudioInit.SetMixerVolume(mixer, "MasterVol", val); PlayerPrefs.SetFloat("MasterVolume", val); }
     public void OnMusicVolumeChanged(float val)  { if (isLoading) return; AudioInit.SetMixerVolume(mixer, "MusicVol",  val); PlayerPrefs.SetFloat("MusicVolume",  val); }
     public void OnSFXVolumeChanged(float val)    { if (isLoading) return; AudioInit.SetMixerVolume(mixer, "SFXVol",    val); PlayerPrefs.SetFloat("SFXVolume",    val); }
-
-    // SETTINGS - GRAPHICS
-    public void OnQualityChanged(int index)      { if (isLoading) return; QualitySettings.SetQualityLevel(index); PlayerPrefs.SetInt("Quality", index); }
-    public void OnResolutionChanged(int index)
-    {
-        if (isLoading) return;
-        if (resolutions == null || index >= resolutions.Length) return;
-        Resolution r = resolutions[index];
-        Screen.SetResolution(r.width, r.height, Screen.fullScreen);
-        PlayerPrefs.SetInt("Resolution", index);
-    }
-    public void OnFullscreenChanged(bool fs)     { if (isLoading) return; Screen.fullScreen = fs; PlayerPrefs.SetInt("Fullscreen", fs ? 1 : 0); }
 
     // SETTINGS - VISUAL
     public void OnBrightnessChanged(float val)   { if (isLoading) return; PlayerPrefs.SetFloat("Brightness", val); }
@@ -130,49 +142,25 @@ public class MainMenuManager : MonoBehaviour
         settingsPanel?.SetActive(target == settingsPanel);
     }
 
-    void InitResolutions()
-    {
-        if (resolutionDropdown == null) return;
-        resolutions = Screen.resolutions;
-        resolutionDropdown.ClearOptions();
-        int currentIndex = 0;
-        var options = new System.Collections.Generic.List<string>();
-        for (int i = 0; i < resolutions.Length; i++)
-        {
-            options.Add(resolutions[i].width + " x " + resolutions[i].height);
-            if (resolutions[i].width == Screen.currentResolution.width &&
-                resolutions[i].height == Screen.currentResolution.height)
-                currentIndex = i;
-        }
-        resolutionDropdown.AddOptions(options);
-        resolutionDropdown.value = PlayerPrefs.GetInt("Resolution", currentIndex);
-        resolutionDropdown.RefreshShownValue();
-    }
-
     void LoadSettings()
     {
         isLoading = true; // chặn events
+        AudioInit.EnsureDefaults();
         float master = PlayerPrefs.GetFloat("MasterVolume", 1f);
-        float music  = PlayerPrefs.GetFloat("MusicVolume",  0.8f);
+        float music  = PlayerPrefs.GetFloat("MusicVolume",  1f);
         float sfx    = PlayerPrefs.GetFloat("SFXVolume",    1f);
         float bright = PlayerPrefs.GetFloat("Brightness",   0.5f);
-        int   qual   = PlayerPrefs.GetInt("Quality", QualitySettings.GetQualityLevel());
-        bool  fs     = PlayerPrefs.GetInt("Fullscreen", Screen.fullScreen ? 1 : 0) == 1;
         bool  vsync  = PlayerPrefs.GetInt("VSync", QualitySettings.vSyncCount > 0 ? 1 : 0) == 1;
 
         AudioInit.SetMixerVolume(mixer, "MasterVol", master);
         AudioInit.SetMixerVolume(mixer, "MusicVol",  music);
         AudioInit.SetMixerVolume(mixer, "SFXVol",    sfx);
-        QualitySettings.SetQualityLevel(qual);
-        Screen.fullScreen          = fs;
         QualitySettings.vSyncCount = vsync ? 1 : 0;
 
         if (masterVolumeSlider != null)  masterVolumeSlider.value  = master;
         if (musicVolumeSlider  != null)  musicVolumeSlider.value   = music;
         if (sfxVolumeSlider    != null)  sfxVolumeSlider.value     = sfx;
         if (brightnessSlider   != null)  brightnessSlider.value    = bright;
-        if (qualityDropdown    != null)  qualityDropdown.value     = qual;
-        if (fullscreenToggle   != null)  fullscreenToggle.isOn     = fs;
         if (vsyncToggle        != null)  vsyncToggle.isOn          = vsync;
         isLoading = false; // mở lại events
     }

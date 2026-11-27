@@ -17,11 +17,15 @@ public class Trigger : MonoBehaviour, ISaveable
     [SerializeField] private string questToCompleteOnTalk;
     [Tooltip("Bật các object này sau khi nói chuyện (vd: cái gương phát sáng cuối hành lang)")]
     [SerializeField] private GameObject[] activateAfterTalk;
+    [Tooltip("Im lặng khi người chơi đã nhận hàng của đơn này (để thoại giao hàng của DeliveryDoor nói thay). Để trống = không dùng")]
+    [SerializeField] private DeliveryDay imKhiDaNhanHangCua;
+    [SerializeField] private int donSo = -1;
     void OnTriggerEnter(Collider other)
     {
         if(!other.CompareTag("Player") || DialogueManager.Instance.IsActive)
             return;
         if(playOnce && hasPlayed) return;
+        if(imKhiDaNhanHangCua != null && imKhiDaNhanHangCua.IsPickedUp(donSo)) return;
 
         // Nếu không có QuestManager → chỉ dùng dialogueBefore đơn giản
         if(QuestManager.Instance == null)

@@ -40,6 +40,15 @@ public class PauseMenuManager : MonoBehaviour
     [Tooltip("Mức âm lượng giảm còn bao nhiêu % khi pause (0–1)")]
     [SerializeField] [Range(0f, 1f)] private float pausedBGMVolume = 0.2f;
 
+    [Header("=== CÀI ĐẶT (trong lúc chơi) ===")]
+    [Tooltip("Panel cài đặt âm lượng, mở từ nút CÀI ĐẶT trong Pause Menu")]
+    [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private UnityEngine.Audio.AudioMixer mixer; // MainMixer
+    [SerializeField] private Slider masterSlider;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private Slider sfxSlider;
+    bool loadingSettings;
+
     // ──────────────────────────────────────────────
     private bool  isPaused       = false;
     private float originalVolume = 1f;
@@ -51,6 +60,12 @@ public class PauseMenuManager : MonoBehaviour
         // Đảm bảo panel ẩn khi bắt đầu
         if (pausePanel != null)
             pausePanel.SetActive(false);
+        if (settingsPanel != null)
+            settingsPanel.SetActive(false);
+        MenuButtonFx.EnsureAll(pausePanel);
+        MenuButtonFx.EnsureAll(settingsPanel);
+        UIPopIn.Cascade(pausePanel);
+        UIPopIn.Cascade(settingsPanel);
 
         if (gameBGM != null)
             originalVolume = gameBGM.volume;
@@ -59,12 +74,40 @@ public class PauseMenuManager : MonoBehaviour
     void Update()
     {
         // Dùng New Input System (Keyboard.current) thay cho Input.GetKeyDown cũ
+        if (EndScreenManager.IsShowing) return;   // màn kết thúc / credits: Esc dùng để bỏ qua credits
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            if (isPaused) ResumeGame();
-            else          PauseGame();
+            if (settingsPanel != null && settingsPanel.activeSelf) CloseSettings(); // Esc trong cài đặt = quay lại Pause Menu
+            else if (isPaused) ResumeGame();
+            else               PauseGame();
         }
     }
+
+    /// <summary>Gán cho nút CÀI ĐẶT</summary>
+    public void OpenSettings()
+    {
+        if (settingsPanel == null) return;
+        loadingSettings = true;
+        if (masterSlider != null) masterSlider.value = PlayerPrefs.GetFloat("MasterVolume", 1f);
+        if (musicSlider  != null) musicSlider.value  = PlayerPrefs.GetFloat("MusicVolume",  1f);
+        if (sfxSlider    != null) sfxSlider.value    = PlayerPrefs.GetFloat("SFXVolume",    1f);
+        loadingSettings = false;
+        pausePanel?.SetActive(false);
+        settingsPanel.SetActive(true);
+    }
+
+    /// <summary>Gán cho nút QUAY LẠI trong panel cài đặt</summary>
+    public void CloseSettings()
+    {
+        PlayerPrefs.Save();
+        settingsPanel?.SetActive(false);
+        pausePanel?.SetActive(true);
+        if (pauseCanvasGroup != null) pauseCanvasGroup.alpha = 1f;
+    }
+
+    public void OnMasterVolumeChanged(float v) { if (loadingSettings) return; AudioInit.SetMixerVolume(mixer, "MasterVol", v); PlayerPrefs.SetFloat("MasterVolume", v); }
+    public void OnMusicVolumeChanged(float v)  { if (loadingSettings) return; AudioInit.SetMixerVolume(mixer, "MusicVol",  v); PlayerPrefs.SetFloat("MusicVolume",  v); }
+    public void OnSFXVolumeChanged(float v)    { if (loadingSettings) return; AudioInit.SetMixerVolume(mixer, "SFXVol",    v); PlayerPrefs.SetFloat("SFXVolume",    v); }
 
     // ──────────────────────────────────────────────
     //  Public — gán OnClick() cho các nút trong Inspector
@@ -76,6 +119,7 @@ public class PauseMenuManager : MonoBehaviour
         if (!isPaused) return;
 
         isPaused = false;
+        if (settingsPanel != null && settingsPanel.activeSelf) { PlayerPrefs.Save(); settingsPanel.SetActive(false); }
 
         // Fade out panel rồi ẩn
         if (fadeCoroutine != null) StopCoroutine(fadeCoroutine);

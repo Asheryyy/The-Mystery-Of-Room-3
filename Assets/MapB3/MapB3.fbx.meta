@@ -1,0 +1,755 @@
+fileFormatVersion: 2
+guid: 9cbb67437572169448888bfe3961c814
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_AmTrong
+    second: {fileID: 2100000, guid: bb0c634c9b09d794ab34442ccf8a715b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_BeTongCu__S
+    second: {fileID: 2100000, guid: a33f65b8be9571d469da4a0b089af1b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_BeTongCu__T
+    second: {fileID: 2100000, guid: aed750f8a18885441995d45d7a41a39f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_BienDo__S
+    second: {fileID: 2100000, guid: 32162c13e42498e42bb4460e09d02ebc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_BienDo__T
+    second: {fileID: 2100000, guid: 2c4c6acc49945d246bfa2934ee4092e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_Cam
+    second: {fileID: 2100000, guid: 00198b9e12280fb46aae10721dda22c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_ChuVang
+    second: {fileID: 2100000, guid: 9402dd1beb6b16f4ab0615f2c9305394, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_CoDai
+    second: {fileID: 2100000, guid: 51140143b7cab014490ebf1f6c02364a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_CuaGo__S
+    second: {fileID: 2100000, guid: ee753ac5206cb9c4eb395fb1b9f9dd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_CuaGo__T
+    second: {fileID: 2100000, guid: 5fa7e19b498a4ec43bc1daf8838f656c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_CuaSatGi
+    second: {fileID: 2100000, guid: 47c3c93059bedd54c8f039692e43d9f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DayDien
+    second: {fileID: 2100000, guid: 1f248e9dd40baac4ca8fa1eaf0514651, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DenDoAm
+    second: {fileID: 2100000, guid: f07432604f480f34c82970485160a277, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DenTuyp
+    second: {fileID: 2100000, guid: 61ee1fde5efb9a649abbce88ce3821cc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DenVang
+    second: {fileID: 2100000, guid: 7ae5b3a13e349b0409bcd9c60ec8ab51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DoBanTho__S
+    second: {fileID: 2100000, guid: 0b8190b1b2942514696eb4640bffe8ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DoBanTho__T
+    second: {fileID: 2100000, guid: 5e96a70b0173c0b43819fc813af66f97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DomNhang
+    second: {fileID: 2100000, guid: 8261cbe1d4e4cbe409ebe31c858f14de, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DuongNhua__S
+    second: {fileID: 2100000, guid: f8afeb43d4b3409438f80f4d59381c15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_DuongNhua__T
+    second: {fileID: 2100000, guid: 13b9bc67b90d57849b4fe06a4b1c49c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GachLo
+    second: {fileID: 2100000, guid: bee25560af4e955428294f99f40f802a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GachVun
+    second: {fileID: 2100000, guid: acb0346c67b185f4cabda475bf62281f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GiayCu
+    second: {fileID: 2100000, guid: 84b671afaffa6544c914469a3eff27dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GiayVang
+    second: {fileID: 2100000, guid: 51bc205db3470ad44ae099f74d2bb40c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GoCu
+    second: {fileID: 2100000, guid: 505778ffd596be04e8aa94ace1a23142, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_GoMuc
+    second: {fileID: 2100000, guid: 21ef5dbe7e1db6e41b05baa9f9be516a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_HopDien__S
+    second: {fileID: 2100000, guid: b6a7dc3b051ba6d47b1e995433c92ecd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_HopDien__T
+    second: {fileID: 2100000, guid: 4db72a57d00b0394482fe2b4eaecfb78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_KinhBan
+    second: {fileID: 2100000, guid: 404bc9b3b58026e43a28ad68bbc025ef, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_KinhToi
+    second: {fileID: 2100000, guid: 9bf9d1ea0c4957340aa59f8a7f241ed6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_LuaNen
+    second: {fileID: 2100000, guid: 7afc05d260e8e4c40b725e658481c12b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_MaiNgoi__S
+    second: {fileID: 2100000, guid: f02dba7ed7749c541bfa29e0e2c2e7ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_MaiNgoi__T
+    second: {fileID: 2100000, guid: 5000546b83a2fe843a5fb753782b13cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_MaiTon__S
+    second: {fileID: 2100000, guid: 61b69369c9922194a91a5f8add94fd11, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_MaiTon__T
+    second: {fileID: 2100000, guid: db0db6e2e43f2fb45b2e20fa42a3cbec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_Nhang
+    second: {fileID: 2100000, guid: 8961d58b0f3c26440931e83f624071c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_NhuaDen
+    second: {fileID: 2100000, guid: fda9dfc01a829504392310cd2a3e8208, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_NhuaXanhCu
+    second: {fileID: 2100000, guid: 5bf27dcbd5627794a9b2b8ebed3ebfad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_PhichDo
+    second: {fileID: 2100000, guid: 12649fb785b540840b6e36bea79d60d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_SanUot__S
+    second: {fileID: 2100000, guid: 81225c91cb216ab41a8dd1c29c88e9db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_SanUot__T
+    second: {fileID: 2100000, guid: 6d5ba55a98661cf48b4c658a999621d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_SapDo
+    second: {fileID: 2100000, guid: d6504aef0768de848a1ed2caab19a90b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_Sat__S
+    second: {fileID: 2100000, guid: 84611ea340718c047b5c8255b3e78469, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_Sat__T
+    second: {fileID: 2100000, guid: 83b66a55291d44743b05da641e87c57a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_SonChot
+    second: {fileID: 2100000, guid: fd6f8337a4995c14ea072e1e4b24a9ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_SuTrang
+    second: {fileID: 2100000, guid: ce03cdb2edb0b5d4d88e58c8af1fbf1c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_TuiRac
+    second: {fileID: 2100000, guid: 5c01b5eaad75147418e127d4a8bf33a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_TuongReu__S
+    second: {fileID: 2100000, guid: e9601c45a9e0fab4f88ab4edfab3d035, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_TuongReu__T
+    second: {fileID: 2100000, guid: 13bd1583acbf1a448ad822ff3e9a4f8c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_VaiDo
+    second: {fileID: 2100000, guid: f8d182df297c7b7468e4811a5ce2a93f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_VetDot
+    second: {fileID: 2100000, guid: afc2b537b3e98f74a8f495d01e961f69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: B3_VienVang
+    second: {fileID: 2100000, guid: 7f43fb2750b36c44fb3180c26b839bf1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BG_BeTongReu__S
+    second: {fileID: 2100000, guid: a21e35e9d8f47d540801cc75a39fb92d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BG_BeTongReu__T
+    second: {fileID: 2100000, guid: 491907f8f7f3d5841bed16d117f73ca8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BG_LaKho
+    second: {fileID: 2100000, guid: 73048a0f74dc25d4490cce49e0092faa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BT_SonXanhBien__S
+    second: {fileID: 2100000, guid: 914a24012ccbca14783b295933bbb24b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BT_SonXanhBien__T
+    second: {fileID: 2100000, guid: 062b8ed3ae71b7a4488958a13d8f5e8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BT_TrangBien
+    second: {fileID: 2100000, guid: 55039963ff5aacd429b52deb20850df5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_ChauXiMang
+    second: {fileID: 2100000, guid: 835b4998c58a97943b46a3448ce9091b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_ChopXanh
+    second: {fileID: 2100000, guid: a88e060b937a7b3478d88dcafc1baf74, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_CuaSoSang
+    second: {fileID: 2100000, guid: f398fc8fc60de2b4f8c82bce6ad71fc1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_LaCay
+    second: {fileID: 2100000, guid: 8924274f1197d0246803ffd958f2ee92, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_MayLanh
+    second: {fileID: 2100000, guid: c6aa17ac6c7a62346b5cc93625b5121a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_NenToi
+    second: {fileID: 2100000, guid: 814f7016ffd48a74493a0858fce1f38b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_NhuaDo
+    second: {fileID: 2100000, guid: ef1f90a84a377cb408b5ebd64f7f1b2b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_SonXanhChu
+    second: {fileID: 2100000, guid: 16cdbfb67e460fc4294d1400aed3947e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_SonXanhLaCu
+    second: {fileID: 2100000, guid: 591ae17d0e2685943884c2f07b5e0ef9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuiHong
+    second: {fileID: 2100000, guid: adbef3a9babc4064a901cea09a7baeb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuiTrang
+    second: {fileID: 2100000, guid: 3391516593b658847b1749d0e86cb919, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuiXanh
+    second: {fileID: 2100000, guid: bea9a7bec703ee34d98e789819fbf6ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongCutMat__S
+    second: {fileID: 2100000, guid: b6d1052a995b5d546b8bcb49ae473a8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongCutMat__T
+    second: {fileID: 2100000, guid: ed694fd201ef77540b3b1409a1e847e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongHong__S
+    second: {fileID: 2100000, guid: 417f84c24941f6842ada57ad89554000, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongHong__T
+    second: {fileID: 2100000, guid: 6e440c81f74f4ae4ba0417090da8536c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongVang__S
+    second: {fileID: 2100000, guid: 8bc55a6720de618418b479d5662409ab, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongVang__T
+    second: {fileID: 2100000, guid: 6f64e61d5b34f584b93009c0331dbe5d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongXam__S
+    second: {fileID: 2100000, guid: 6872279af865bc74c8879001ec3e3a80, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongXam__T
+    second: {fileID: 2100000, guid: 4eaecf7a48268eb48a1f332bdf68518c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongXanh__S
+    second: {fileID: 2100000, guid: 8961c012177c65f4196cebfb4e7749d3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_TuongXanh__T
+    second: {fileID: 2100000, guid: d915df435f174fc4a8cf83099c14c6b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_VaiPhoi
+    second: {fileID: 2100000, guid: 6655ddfa6849b464e858dfacf92822e5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PT_XoTrang
+    second: {fileID: 2100000, guid: 0fee7072ce6d3c048ad604859dd0932a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_BongDen
+    second: {fileID: 2100000, guid: a4958c582e53951409f22098344e2e48, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_DayDen
+    second: {fileID: 2100000, guid: 1dee3b9f55e36eb4e867f44bfee92300, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_HuDo
+    second: {fileID: 2100000, guid: d6b83eb562dea9a4bb8e9c78ec1f5619, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_HuVang
+    second: {fileID: 2100000, guid: 06edee1cd9e10434a9db465dd16ad271, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_HuXanh
+    second: {fileID: 2100000, guid: 19a5971c75963274c93b69873a0edb55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_KhanHong
+    second: {fileID: 2100000, guid: 0b59ca5b40bcfd845b2e0e53204db8c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_Kinh
+    second: {fileID: 2100000, guid: 50d20a21f42d20a4f8bdfda6eca2d654, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_LoToi
+    second: {fileID: 2100000, guid: c1dce7823b33fa4448ac69d4979e0d56, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_Nhom
+    second: {fileID: 2100000, guid: 21aa9f1cec39743418f66c2403103acf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_NhuaDo
+    second: {fileID: 2100000, guid: 07b120716c7b1774aa324b1a983d607a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_NuocTra
+    second: {fileID: 2100000, guid: e66e338485b05e3429c1c9d59fb952e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_SuTrang
+    second: {fileID: 2100000, guid: b8a6a38a603c79a4eab84286a96a0dba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_SuXanh
+    second: {fileID: 2100000, guid: 9fe93963597b1464dace094fcab13e6c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_ThungTon
+    second: {fileID: 2100000, guid: 709a6c7c0aef1b946b7233a566cc0469, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_TuXanhCu
+    second: {fileID: 2100000, guid: 103f71cf4dfe5324abff51a58c59a27b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_VaiBat__S
+    second: {fileID: 2100000, guid: 4e414b01668cffc43aeab24c7e8b5fd6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: QT_VaiBat__T
+    second: {fileID: 2100000, guid: 7f6d46c888d35464fae4bf1780ad3afb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_GoSonDo__S
+    second: {fileID: 2100000, guid: a969ae3b82e3a714583f84802b709316, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_GoSonDo__T
+    second: {fileID: 2100000, guid: d69384a7d5c5028429fd196b16ef071f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_SatSonXanh__S
+    second: {fileID: 2100000, guid: f213078d852bc04429dc844fd0023446, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_SatSonXanh__T
+    second: {fileID: 2100000, guid: e7c58af4304ed154787f4d2bc9e6b106, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_XichGi__S
+    second: {fileID: 2100000, guid: bddbc852f09b895468722023eef212f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: XD_XichGi__T
+    second: {fileID: 2100000, guid: 769fbe86aaa670d44b186b1fd7b701e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_Crom__S
+    second: {fileID: 2100000, guid: 577cb26d43e22f9409ed1c15dd3407ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_Crom__T
+    second: {fileID: 2100000, guid: a89aa1d1b045c81489f66091dd6d1d21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_DenHau
+    second: {fileID: 2100000, guid: 2a06c0493e5ea284eac37927654dd4c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_DenPha
+    second: {fileID: 2100000, guid: 48d8637133e2a4d4caf9663c13839d0d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_DongCo__S
+    second: {fileID: 2100000, guid: c46a636771928b94b91cbbf0d063d137, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_DongCo__T
+    second: {fileID: 2100000, guid: 127a2ffc0d730e140a07a0429214a455, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_Mam__S
+    second: {fileID: 2100000, guid: 6608938b3ee6075438b4af9e6adff6be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_Mam__T
+    second: {fileID: 2100000, guid: 86dd4afb62398774da442eb06038dc78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_NhuaDen__S
+    second: {fileID: 2100000, guid: 0d8d127b6f37f8b42a1769f07953d9d9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_NhuaDen__T
+    second: {fileID: 2100000, guid: 18ef904b94bc0a643baf3353ef5a3240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_SonDo__S
+    second: {fileID: 2100000, guid: 037ec7b3f53221d46a6074d95c77ad2e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_SonDo__T
+    second: {fileID: 2100000, guid: 8d4103ab644a02d42b90709653d91751, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_SonTrang__S
+    second: {fileID: 2100000, guid: 0b5e3b5c1177253428a50701a908886c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_SonTrang__T
+    second: {fileID: 2100000, guid: 70af7c3a862b4fc4ea3ffa71d64d453a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_TemBac__S
+    second: {fileID: 2100000, guid: 54e85ca49db7a8e4caebeb516fdd1dd8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_TemBac__T
+    second: {fileID: 2100000, guid: 9217091ea79e0c846b4772a7f1ab872a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_VoXe__S
+    second: {fileID: 2100000, guid: 06acc24569c9ab14a9f87fe01fbe9c3c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_VoXe__T
+    second: {fileID: 2100000, guid: 779ea2f066d527941a87518b1b52680a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_XiNhan
+    second: {fileID: 2100000, guid: 7de69848d9202e84d8a46d9c0f1f0dee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_YenDa__S
+    second: {fileID: 2100000, guid: 057f99a19d3092b4d95a11a0c849a55c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Xe_YenDa__T
+    second: {fileID: 2100000, guid: ca5a37e340c800d49bef94c7def04271, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: m108_Material.001
+    second: {fileID: 2100000, guid: 401bab48641f1cc4586762df67849127, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: m23_Env_BongDen
+    second: {fileID: 2100000, guid: 7d46a50c5596e2a49b95978861c4db14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: m24_Env_CotDen
+    second: {fileID: 2100000, guid: d535da8d0b54b6842bd987ad26d9a583, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

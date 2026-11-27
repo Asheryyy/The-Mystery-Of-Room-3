@@ -17,6 +17,9 @@ public class DoorOpen : MonoBehaviour, ISaveable
     [Tooltip("Góc mở (độ). Âm = mở chiều ngược lại")]
     [SerializeField] private float openAngle = 90f;
     [SerializeField] private float openTime = 1.2f;
+    [Tooltip("Bấm E lần nữa để đóng lại (cửa nhà vệ sinh...). Tắt = mở 1 lần rồi thôi")]
+    [SerializeField] private bool coTheDong = false;
+    [SerializeField] private string closeHintText = "Bấm [E] để đóng cửa";
 
     [Header("=== DIEU KIEN ===")]
     [Tooltip("Chỉ mở được khi đang có quest này (để trống = luôn mở được)")]
@@ -51,17 +54,17 @@ public class DoorOpen : MonoBehaviour, ISaveable
         opened = p[0] == "1";
         if (hinge != null && p.Length > 1 && p[1].Length > 0) hinge.localRotation = SaveSystem.ParseRot(p[1]);
         if (secondHinge != null && p.Length > 2 && p[2].Length > 0) secondHinge.localRotation = SaveSystem.ParseRot(p[2]);
-        if (opened) DisableLeafColliders();
+        if (opened) SetLeafColliders(false);
     }
 
     // Cửa đã mở → tắt collider cánh cửa để không chắn lối đi (lúc đóng vẫn chặn bình thường)
-    void DisableLeafColliders()
+    void SetLeafColliders(bool on)
     {
         foreach (Transform h in new[] { hinge, secondHinge })
         {
             if (h == null) continue;
-            foreach (Collider c in h.GetComponentsInChildren<Collider>())
-                if (!c.isTrigger) c.enabled = false;
+            foreach (Collider c in h.GetComponentsInChildren<Collider>(true))
+                if (!c.isTrigger) c.enabled = on;
         }
     }
 
@@ -75,9 +78,9 @@ public class DoorOpen : MonoBehaviour, ISaveable
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player") || opened) return;
+        if (!other.CompareTag("Player") || (opened && !coTheDong)) return;
         playerNearby = true;
-        Show(CanOpen() ? hintText : lockedText);
+        Show(opened ? closeHintText : CanOpen() ? hintText : lockedText);
     }
 
     void OnTriggerExit(Collider other)
@@ -87,11 +90,12 @@ public class DoorOpen : MonoBehaviour, ISaveable
 
     void Update()
     {
-        if (!playerNearby || opened || opening) return;
-        if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return;
+        if (!playerNearby || (opened && !coTheDong) || opening) return;
+        if (DialogueManager.PlayerBusy) return;
         if (!Keyboard.current.eKey.wasPressedThisFrame) return;
 
-        if (CanOpen()) StartCoroutine(Open());
+        if (opened) StartCoroutine(Close());
+        else if (CanOpen()) StartCoroutine(Open());
         else Show(lockedText);
     }
 
@@ -116,10 +120,34 @@ public class DoorOpen : MonoBehaviour, ISaveable
 
         opened = true;
         opening = false;
-        DisableLeafColliders();
+        SetLeafColliders(false);
         if (!string.IsNullOrEmpty(questToComplete) && QuestManager.Instance != null)
             QuestManager.Instance.CompleteQuest(questToComplete);
         onOpened?.Invoke();
+        if (coTheDong && playerNearby) Show(closeHintText);
+    }
+
+    IEnumerator Close()
+    {
+        opening = true;
+        if (openSound != null) openSound.Play();
+        Quaternion from1 = hinge != null ? hinge.localRotation : Quaternion.identity;
+        Quaternion to1   = from1 * Quaternion.Euler(0f, -openAngle, 0f);
+        Quaternion from2 = secondHinge != null ? secondHinge.localRotation : Quaternion.identity;
+        Quaternion to2   = from2 * Quaternion.Euler(0f, openAngle, 0f);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / openTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t);
+            if (hinge != null)       hinge.localRotation       = Quaternion.Slerp(from1, to1, k);
+            if (secondHinge != null) secondHinge.localRotation = Quaternion.Slerp(from2, to2, k);
+            yield return null;
+        }
+        if (hinge != null)       hinge.localRotation = to1;
+        if (secondHinge != null) secondHinge.localRotation = to2;
+        opened = false;
+        opening = false;
+        SetLeafColliders(true);
+        if (playerNearby) Show(hintText);
     }
 
     static void Show(string msg)
