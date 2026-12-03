@@ -1,10 +1,10 @@
-# Chung cư cũ – Tòa B
+# Bí ẩn ở căn phòng số 3
 
 Game 3D góc nhìn thứ nhất thể loại **kinh dị + trinh thám**, bối cảnh một khu chung cư cũ ở Việt Nam. Bạn vào vai một người trẻ vừa ra trường, thuê phòng 303 tòa B. Tiền nước cao bất thường, có tiếng gõ tường lúc nửa đêm, có bóng ma ngoài hành lang, và phòng 302 bên cạnh được cho là bỏ hoang… Hãy tìm ra sự thật.
 
 - Engine: **Unity 6 (6000.2.7f2)**, Universal Render Pipeline
 - Ngôn ngữ trong game: tiếng Việt
-- Có **3 kết thúc** (1 Bad End, 2 Good End)
+- Có **4 kết thúc** (3 Bad End, 1 Good End)
 
 ---
 
@@ -110,7 +110,8 @@ BlenderSource/         File nguồn export từ Blender (.fbx, texture). Unity k
 <summary><b>⚠️ Spoiler: các kết thúc</b></summary>
 
 - **Bad End:** tin nhầm người, hoặc bị bọn giang hồ bắt lại.
-- **Good End – Khống chế:** đem theo con dao tìm được trong phòng 302 và đánh thắng tên giang hồ.
+- **Bad End – Khống chế:** đem theo con dao tìm được trong phòng 302 và đánh thắng tên giang hồ. Tuy nhiên người bình thường sẽ không chống lại được sức mạnh của giang hồ và nằm xuống.
+- **Bad End** - Ngày 3 không chạy về được chung cư hoặc chạy sai đường -> bị bắt.
 - **Good End – "Im lặng là vàng":** để ý những mảnh giấy người lạ để lại sau khi bạn bị đánh ngất, và chọn **tin tưởng** người đó.
 
 </details>
